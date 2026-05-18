@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Cities - Cuaca</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i></a>
+            <a href="saved.html" class="nav-item active"><i class="fa-solid fa-layer-group"></i></a>
+            <a href="map.html" class="nav-item"><i class="fa-solid fa-map"></i></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-top">
+            <div class="header-title">
+                <h1><i class="fa-solid fa-layer-group"></i> <span>Saved Cities</span></h1>
+                <p id="header-date">Hari ini</p>
+            </div>
+            <form id="search-form" class="search-form">
+                <input type="text" id="search-input" placeholder="Search city..." required>
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="saved-grid" id="saved-cities-container">
+                <button id="btn-add-city" class="btn-add-city">
+                    <i class="fa-solid fa-plus"></i><span>Add Favorite City</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-add" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Tambah Kota Favorit</h3>
+            <form id="form-add-city">
+                <input type="text" id="input-new-city" placeholder="Nama Kota (ex: Tokyo)" required>
+                <div class="modal-actions">
+                    <button type="button" id="btn-close-modal" class="btn-cancel">Batal</button>
+                    <button type="submit" class="btn-save">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

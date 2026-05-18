@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Cuaca - Home</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="toast">
+        <i class="fa-solid fa-triangle-exclamation" style="color: var(--yellow);"></i> 
+        <span id="toast-msg">Pesan</span>
+    </div>
+    
+    <div id="global-loader" class="loader-overlay">
+        <div class="loader"></div>
+        <p style="margin-top:1rem; font-weight:bold; color:var(--dark);">Mengambil data cuaca...</p>
+    </div>
+
+    <aside class="sidebar">
+        <div class="nav-menu">
+            <a href="index.html" class="nav-item active"><i class="fa-solid fa-house"></i></a>
+            <a href="saved.html" class="nav-item"><i class="fa-solid fa-layer-group"></i></a>
+            <a href="map.html" class="nav-item"><i class="fa-solid fa-map"></i></a>
+        </div>
+        <div class="nav-bottom">
+            <button id="btn-refresh"><i class="fa-solid fa-rotate"></i></button>
+            <span class="sync-text">Sync<br>Data</span>
+        </div>
+    </aside>
+
+    <main class="main-content" id="view-home">
+        
+        <header class="header-top">
+            <div class="header-title">
+                <h1 id="header-city"><i class="fa-solid fa-location-dot"></i> SURAKARTA</h1>
+                <p id="header-date">Hari ini</p>
+            </div>
+            <form id="search-form" class="search-form">
+                <input type="text" id="search-input" placeholder="Search city..." required>
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="dashboard-grid">
+                
+                <div class="col-left">
+                    
+                    <div id="main-weather-card" class="weather-card-main">
+                        <div class="main-temp-box"><span id="main-temp">27</span><span>°</span></div>
+                        <p id="main-desc" class="weather-desc">Sunny</p>
+                        <p id="main-desc-detail" class="weather-desc-detail">scattered clouds</p>
+                        
+                        <div class="hl-temp">
+                            <div class="temp-pill">H: <span id="main-temp-max">29</span>°</div>
+                            <div class="temp-pill">L: <span id="main-temp-min">24</span>°</div>
+                        </div>
+                    </div>
+
+                    <div class="forecast-card dark">
+                        <div id="hourly-container" class="forecast-container"></div>
+                    </div>
+
+                    <div class="forecast-card light">
+                        <div id="daily-container" class="forecast-container"></div>
+                    </div>
+
+                </div>
+
+                <div class="col-right">
+                    
+                    <div class="metrics-card">
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-droplet"></i></div>
+                                <div class="metric-info"><h4 id="metric-humidity">68%</h4><p>Humidity</p></div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-wind"></i></div>
+                                <div class="metric-info"><h4 id="metric-wind">5 km/h</h4><p>Wind</p></div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-arrow-up"></i></div>
+                                <div class="metric-info"><h4 id="metric-pressure">1012 hPa</h4><p>Pressure</p></div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-eye"></i></div>
+                                <div class="metric-info"><h4 id="metric-visibility">10 Km</h4><p>Visibility</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert-card">
+                        <h3><i class="fa-solid fa-circle-exclamation" style="color: var(--yellow);"></i> Alert</h3>
+                        <div class="alert-list">
+                            <div class="alert-item">
+                                <i class="fa-solid fa-motorcycle" style="opacity: 0.7; margin-top: 2px;"></i>
+                                <p>Kecepatan angin dapat mempengaruhi perjalanan kendaraan roda dua.</p>
+                            </div>
+                            <div class="alert-item" style="border-left-color: #3b82f6;">
+                                <i class="fa-solid fa-temperature-arrow-up" style="opacity: 0.7; margin-top: 2px;"></i>
+                                <p>Suhu akan meningkat pada siang hari, gunakan pelindung matahari.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
