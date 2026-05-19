@@ -41,10 +41,13 @@
                 <h1 id="header-city"><i class="fa-solid fa-location-dot"></i> SURAKARTA</h1>
                 <p id="header-date">Hari ini</p>
             </div>
-            <form id="search-form" class="search-form">
-                <input type="text" id="search-input" placeholder="Search city..." required>
-                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </form>
+            <div class="search-group">
+                <form id="search-form" class="search-form">
+                    <input type="text" id="search-input" placeholder="Search city..." autocomplete="off" required>
+                    <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+                <div id="search-suggestions" class="search-suggestions"></div>
+            </div>
         </header>
 
         <div class="content-wrapper">

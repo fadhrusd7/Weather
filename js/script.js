@@ -1,18 +1,53 @@
-// =========================================================================
-// 1. KONFIGURASI & DATABASE LOKAL
-// =========================================================================
+// config.js
 const API_KEY = "b556e59b22d1f74db58c9763c2939f0c";
 let favoriteCity = localStorage.getItem('weather_favoriteCity') || "Jakarta";
 let currentCity = favoriteCity;
 let savedCities = JSON.parse(localStorage.getItem('weather_savedCities')) || ["Jakarta", "Tokyo", "London"]; 
 const mapRegions = ["Jakarta", "Surakarta", "Bandung", "Surabaya", "Yogyakarta", "Medan", "Makassar", "Denpasar", "Tokyo", "New York", "London"];
 let map;
+let suggestionTimeout = null;
 
-// =========================================================================
-// 2. HELPER UTILS (IKON BAWAAN OWM & BACKGROUND)
-// =========================================================================
+function debounceSearch(callback, delay = 300) {
+    clearTimeout(suggestionTimeout);
+    suggestionTimeout = setTimeout(callback, delay);
+}
 
-// MENGGUNAKAN IKON BAWAAN OPENWEATHERMAP
+function formatCitySuggestion(item) {
+    if (!item) return '';
+    const parts = [item.name];
+    if (item.state) parts.push(item.state);
+    if (item.country) parts.push(item.country);
+    return parts.join(', ');
+}
+
+function fetchCitySuggestions(query) {
+    if (!query || query.length < 2) {
+        $('#search-suggestions').removeClass('active').empty();
+        return;
+    }
+
+    $.ajax({
+        url: `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=6&appid=${API_KEY}`,
+        method: 'GET',
+        dataType: 'json'
+    }).done(function(data) {
+        if (!Array.isArray(data) || data.length === 0) {
+            $('#search-suggestions').addClass('active').html('<div class="no-results">Tidak ada kota yang cocok.</div>');
+            return;
+        }
+
+        const suggestionHtml = data.map(item => {
+            const cityLabel = formatCitySuggestion(item);
+            return `<div class="suggestion-item" data-city="${cityLabel}">${cityLabel}</div>`;
+        }).join('');
+
+        $('#search-suggestions').addClass('active').html(suggestionHtml);
+    }).fail(function() {
+        $('#search-suggestions').removeClass('active').empty();
+    });
+}
+
+// UI Helper Functions
 function getOwmIcon(iconCode) {
     return `<img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" alt="weather-icon" style="width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.2)); margin: auto;">`;
 }
@@ -34,9 +69,7 @@ function getWeatherBg(iconCode) {
     return bgMap[iconCode] || bgMap['01d'];
 }
 
-// =========================================================================
-// 3. LOGIKA ALERT DINAMIS (BARU)
-// =========================================================================
+// Alert Dinamis Berdasarkan Kondisi Cuaca
 function updateAlerts(current) {
     let alerts = [];
     const windKmh = current.wind.speed * 3.6;
@@ -98,9 +131,7 @@ function updateAlerts(current) {
     $('.alert-list').html(alertHtml); // Manipulasi DOM
 }
 
-// =========================================================================
-// 4. EVENT HANDLERS (DOM READY)
-// =========================================================================
+// Event Listeners & Initialization DOM
 $(document).ready(function() {
     $('#header-date').text(formatDate(new Date()));
     
@@ -118,7 +149,30 @@ $(document).ready(function() {
             } else { 
                 fetchWeatherData(searchVal); 
                 $(this).find('input').val(''); 
+                $('#search-suggestions').removeClass('active').empty();
             }
+        }
+    });
+
+    $('#search-input').on('input', function() {
+        const query = $(this).val().trim();
+        debounceSearch(function() {
+            fetchCitySuggestions(query);
+        }, 250);
+    });
+
+    $(document).on('click', '.suggestion-item', function() {
+        const city = $(this).data('city');
+        $('#search-input').val(city);
+        $('#search-suggestions').removeClass('active').empty();
+        if ($('#view-home').length) {
+            fetchWeatherData(city);
+        }
+    });
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('#search-form, #search-suggestions').length) {
+            $('#search-suggestions').removeClass('active');
         }
     });
 
@@ -148,9 +202,7 @@ $(document).ready(function() {
     });
 });
 
-// =========================================================================
-// 5. AJAX (DASHBOARD)
-// =========================================================================
+// AJAX & DOM Manipulation (HOME DASHBOARD)
 function fetchWeatherData(city) {
     $('#global-loader').css('display', 'flex');
 
@@ -192,12 +244,22 @@ function updateHomeUI(current, forecast) {
 
     $('#hourly-container').empty();
     let hourlyHtml = '';
-    for(let i=0; i<5; i++) {
-        let item = forecast.list[i];
-        let hour = parseInt(item.dt_txt.split(' ')[1].substring(0, 2));
-        let ampm = hour >= 12 ? 'PM' : 'AM'; hour = hour % 12; hour = hour ? hour : 12; 
-        // Menggunakan ikon bawaan OWM
-        hourlyHtml += `<div class="forecast-item"><span class="time">${i === 0 ? 'Now' : hour + ' ' + ampm}</span>${getOwmIcon(item.weather[0].icon)}<span class="temp">${Math.round(item.main.temp)}°</span></div>`;
+    const nowDate = new Date();
+    const timezoneOffset = forecast.city?.timezone || 0;
+    let nextForecast = forecast.list.filter(item => new Date(item.dt * 1000) > nowDate);
+    if (nextForecast.length < 4) {
+        nextForecast = forecast.list.slice(0, 5);
+    }
+
+    hourlyHtml += `<div class="forecast-item"><span class="time">Now</span>${getOwmIcon(current.weather[0].icon)}<span class="temp">${Math.round(current.main.temp)}°</span></div>`;
+    for (let i = 0; i < 4 && i < nextForecast.length; i++) {
+        let item = nextForecast[i];
+        let localTime = new Date((item.dt + timezoneOffset) * 1000);
+        let hour = localTime.getUTCHours();
+        let ampm = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12;
+        hour = hour ? hour : 12;
+        hourlyHtml += `<div class="forecast-item"><span class="time">${hour} ${ampm}</span>${getOwmIcon(item.weather[0].icon)}<span class="temp">${Math.round(item.main.temp)}°</span></div>`;
     }
     $('#hourly-container').html(hourlyHtml);
 
@@ -222,9 +284,7 @@ function updateHomeUI(current, forecast) {
     $('#daily-container').html(dailyHtml);
 }
 
-// =========================================================================
-// 6. DOM & AJAX (SAVED CITIES)
-// =========================================================================
+// AJAX & DOM Manipulation (SAVED CITIES)
 function renderSavedCities() {
     $('.saved-city-card').remove();
     savedCities.forEach(city => {
@@ -282,9 +342,7 @@ $('#saved-cities-container').on('click', '.btn-delete', function(e) {
     cityCard.fadeOut(300, function() { $(this).remove(); });
 });
 
-// =========================================================================
-// 7. MAP (RADAR PETA IKON BAWAAN)
-// =========================================================================
+// AJAX & DOM Manipulation (LEAFLET MAP)
 function initMap() {
     map = L.map('map', { zoomControl: false }).setView([-2.5489, 118.0149], 5);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
